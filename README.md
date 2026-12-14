@@ -15,7 +15,7 @@ Features include
 - [Time Travel](#time-travel) sequence, triggered by button, [Time Circuits Display](https://circuitsetup.us/product/complete-time-circuits-display-kit/) or via [Home Assistant](#home-assistant--mqtt)
 - [IR remote controlled](#ir-remote-control); can learn keys from third-party remote
 - [Spectrum Analyzer](#spectrum-analyzer) mode via built-in microphone
-- advanced network-accessible [Web Portal](#the-web-portal) for setup (http://sid.local)
+- advanced network-accessible [Web Portal](#the-web-portal) for <!--remote control and-->setup (http://sid.local)
 - [Wireless communication](#bttf-network-bttfn) with [Time Circuits Display](https://circuitsetup.us/product/complete-time-circuits-display-kit/); used for synchronized time travels, speed-adapted patterns, alarm, night mode, fake power, remote control of SID through TCD keypad and [remote controlling](#remote-controlling-the-tcds-keypad) the TCD keypad.
 - [Home Assistant](#home-assistant--mqtt) (MQTT) support
 - [*Siddly*](#siddly) and [*Snake*](#snake) games
@@ -99,7 +99,7 @@ After completing WiFi setup, your SID is ready for use; you can also continue co
 
 ## The Web Portal
 
-The "Web Portal" is the SID's configuration web site. 
+The "Web Portal" is the SID's configuration web site. <!-- It features a Dash Board for remote control and provides pages to configure your SID. -->
 
 | ![The Web Portal](img/cpm.png) |
 |:--:| 
@@ -387,6 +387,18 @@ Siddly is a simple game where puzzle pieces of various shapes fall down from the
 
 Snakes like apples (at least so I have heard). You control a snake that feels a profound urge to eat apples. After each eaten apple, the snake grows, and a new apple appears. Unfortunately, snakes don't like to hit their heads, so you need to watch out that the snake's head doesn't collide with its body.
 
+<!--
+## The Dash Board
+
+The Dash Board is a page on the Web Portal that allows controlling many of the SID's features, such as triggering a Time Travel, selecting the idle sequence, switch between Idle and Spectrum Analyzer, and more. 
+
+...Pic...
+
+Remarks:
+- A red "X" after clicking a button means a feature is unavailable at the time or the action failed.
+- If you see a padlock and a "reload" symbol, the Dash Board is locked and you need to reload the page in order to unlock it. 
+-->
+
 ## Connecting a Time Circuits Display
 
 ### BTTF-Network ("BTTFN")
@@ -587,6 +599,11 @@ Since any configured WiFi connection is deleted as well, the SID will reboot in 
 ## Appendix A: The Web Portal
 
 ### Main page
+<!--
+##### &#9193; Dash Board
+
+This enters the [Dash Board](#the-dash-board).
+-->
 
 ##### &#9193; WiFi Configuration
 
