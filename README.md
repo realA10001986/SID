@@ -582,15 +582,20 @@ After WiFi has been switched off due to timer expiration, it can be re-enabled b
 
 ## Firmware Installation / Firmware Update
 
-To update the firmware of your SID, 
-- download the firmware file provided in the [Release package](https://github.com/realA10001986/SID/releases/latest) ("**sid-Vx.xx.bin**" for A10001986 releases, "**SID_vX.YY.bin**" for CircuitSetup releases)
+The firmware update process consists of uploading a file through the Web Portal.
+
+First, download the firmware file. It is contained in every [Release package](https://github.com/realA10001986/SID/releases/latest) as an "Asset" and named 
+- "**sid-Vx.xx.bin**" for A10001986 releases, 
+- "**SID_vX.YY.bin**" for CircuitSetup releases.
+
+> [!TIP]
+> If you want to update several props at a time, you can download all current firmwares from one place: https://all.out-a-ti.me
+
+To update the firmware of your SID
 - enter the [Web Portal](#the-web-portal),
 - click on "Update",
 - select the downloaded firmware file in the file selector, and
 - click on *Update*.
-
-> [!TIP]
-> &#127381; If you want to update several props at a time, you can download all current firmwares from one place: https://all.out-a-ti.me
 
 <details>
 <summary>Installing on a fresh ESP32...</summary>
