@@ -774,7 +774,7 @@ If this option is checked, and your TCD goes into night mode, the SID will activ
 
 ##### &#9193; '0' and button trigger BTTFN-wide Time Travel
 
-If the SID is connected to a TCD through BTTFN, this option allows to trigger a synchronized time travel on all BTTFN-connected devices when pressing ```0``` on the IR remote control or pressing the external Time Travel button, just as if the Time Travel was triggered by the TCD. If this option is unchecked, pressing ```0``` or the Time Travel button only triggers a Time Travel sequence on the SID.
+<!-- remove-->If the SID is connected to a TCD through BTTFN, this option allows to trigger a synchronized time travel on all BTTFN-connected devices when pressing ```0``` on the IR remote control or pressing the external Time Travel button, just as if the Time Travel was triggered by the TCD. If this option is unchecked, pressing ```0``` or the Time Travel button only triggers a Time Travel sequence on the SID.
 
 ##### &#9193; Show clock when Screen Saver is active
 
