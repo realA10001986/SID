@@ -42,7 +42,7 @@ For information on updating the firmware of your SID, see [here](#firmware-insta
 - IR command sequence ```*123456ok``` now only deletes SID-AP password, and ```*123457ok``` deletes static IP config. Both lead to a reboot if applicable.
 - IR command sequence ```*697159ok```, when entered twice, resets all settings to factory defaults.
 
-## Initial Configuration
+## Initial Setup
 
 **Some features of your SID require an SD card.** The first step is therefore to put a **good-quality** ("endurance", "industrial", "long life", ...) **and empty microSD card into the card slot**. The SD card must be inserted before powering up the SID. It is not recognized if inserted while the SID is running. Furthermore, do not remove the SD card while the SID is powered.
 
