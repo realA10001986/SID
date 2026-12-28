@@ -605,7 +605,7 @@ To update the firmware of your SID
 <!--
 <details>
 <summary>Firmware update without WiFi</summary>
-You can also update the firmware of your SID without using WiFi, by means of an SD card. This procedure requires your SID running firmware 2.01 or later.
+You can also update the firmware of your SID without using WiFi, by means of an SD card. <i>Your SID must be running firmware 2.01 or later for this procedure.</i>
 - Copy the firmware file to the SD card and rename it to __sidfw.bin__,
 - put the card in the slot and power up.
 </details>
