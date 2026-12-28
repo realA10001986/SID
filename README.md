@@ -602,6 +602,15 @@ To update the firmware of your SID
 - select the downloaded firmware file in the file selector, and
 - click on *Update*.
 
+<!--
+<details>
+<summary>Firmware update without WiFi</summary>
+You can also update the firmware of your SID without using WiFi, by means of an SD card. This procedure requires your SID running firmware 2.01 or later.
+- Copy the firmware file to the SD card and rename it to __sidfw.bin__,
+- put the card in the slot and power up.
+</details>
+-->
+
 <details>
 <summary>Installing on a fresh ESP32...</summary>
 If you are using a fresh ESP32, please go <a href="https://install.out-a-ti.me">here</a> and follow the instructions, or - if you are a nerd and want to deal with source code, compilers'n'stuff - see <a href="https://github.com/realA10001986/SID/blob/master/sid/sid.ino">sid.ino</a> for detailed build and upload information.
