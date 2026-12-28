@@ -33,6 +33,7 @@ Version 2.01 will be released in the first week of January 2027.
 - A new feature of the Web Portal named "[Dash Board](#the-dash-board)" for remote controlling the SID is introduced.
 - Support for TCD "Dialogs" was added.
 - The startup animation is now optional.
+- MQTT messages to be displayed can now contain all ASCII chars.
 - More robost WiFi connect process when all props are powered on at the same time and in case of DHCP timeouts.
 - Future firmware updates can be done through SD card, without WiFi.
 -->
@@ -403,7 +404,9 @@ Snakes like apples (at least so I have heard). You control a snake that feels a 
 
 The Dash Board is a page on the Web Portal that allows controlling many of the SID's features, such as triggering a Time Travel, selecting the idle sequence, switch between Idle and Spectrum Analyzer, and more. 
 
-...Pic...
+| [<img src="img/db.png">](img/db_full.png) |
+|:--:| 
+| *Click for full screenshot* |
 
 Remarks:
 - A red "X" after clicking a button means a feature is unavailable at the time or the action failed.
