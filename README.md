@@ -20,7 +20,7 @@ Features include
 - [Home Assistant](#home-assistant--mqtt) (MQTT) support
 - [*Siddly*](#siddly) and [*Snake*](#snake) games
 - built-in OTA installer for firmware updates
-- &#128007; &#129370; &#129370; &#127381;
+- &#128007; &#129370; &#129370;
 
 >The [A10001986 repository](https://sid.out-a-ti.me) is the upstream source for CircuitSetup's releases. There are no differences between A10001986 and CircuitSetup releases of the same version.
 
