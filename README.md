@@ -172,7 +172,7 @@ Your SID can learn the codes of another IR remote control. In order to be compat
 
 IR learning can be initiated by entering ```*987654ok``` on the standard IR remote.
 
->Alternatively, IR learning can be started by pressing and holding a connected [Time Travel](#time-travel) button for a few seconds (while the option **_TCD connected by wire_** in the Web Portal is unchecked).
+>Alternatively, IR learning can be started by pressing and holding a connected [Time Travel](#time-travel) button for a few seconds (while the option **_TCD is connected to SID by wire_** in the Web Portal is unchecked).
 
 When IR learning is started, the SID stops what it is currently doing and the display guides you through the learning process by showing the key to press next. Each key is prompted twice to sort out unsuitable remote controls. The process starts by showing "0" (and the left half of the red LED row). At this point, press ```0``` on your IR remote control. Next, the SID will show "0" again, this time with the right half of the red LED row. Now press ```0``` again. If the received IR codes match, the SID will proceed to the next key. If a key fails verification, ie if the codes sent on first and second key press don't match, the SID will abort and show "ERROR".
 
@@ -479,12 +479,12 @@ For a connection by wire, connect GND and GPIO on the SID's "Time Travel" connec
 
 _Do not connect 3_3V to the TCD!_
 
-Next, head to the Web Portal and set the option **_TCD connected by wire_**. On the TCD, the option [TT-OUT] _"signals Time Travel"_ must be checked.
+Next, head to the Web Portal and set the option **_TCD is connected to SID by wire_**. On the TCD, the option [TT-OUT] _"signals Time Travel"_ must be checked.
 
 <details>
 <summary>More...</summary>
 
->You can connect both the TCD and a button to the TT connector. But the button should not be pressed when the option **_TCD connected by wire_** is set, as it might yield unwanted results. Also, note that the button connects IO13 to 3_3V (not GND!).
+>You can connect both the TCD and a button to the TT connector. But the button should not be pressed when the option **_TCD is connected to SID by wire_** is set, as it might yield unwanted results. Also, note that the button connects IO13 to 3_3V (not GND!).
 
 </details>
 
@@ -785,7 +785,7 @@ This option selects whether the clock should be switched off in night mode, or n
 
 #### <ins>Settings for wired connections</ins>
 
-##### &#9193; TCD connected by wire
+##### &#9193; TCD is connected to SID by wire
 
 Check this if you have a Time Circuits Display connected to the SID by wire. Note that a wired connection only allows for synchronized time travel sequences, no other communication takes place.
 
