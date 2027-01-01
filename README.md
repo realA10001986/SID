@@ -15,7 +15,7 @@ Features include
 - [Time Travel](#time-travel) sequence, triggered by button, [Time Circuits Display](https://circuitsetup.us/product/complete-time-circuits-display-kit/) or via [Home Assistant](#home-assistant--mqtt)
 - [IR remote controlled](#ir-remote-control); can learn keys from third-party remote
 - [Spectrum Analyzer](#spectrum-analyzer) mode via built-in microphone
-- advanced network-accessible [Web Portal](#the-web-portal) for <!--remote control and-->setup (http://sid.local)
+- advanced network-accessible [Web Portal](#the-web-portal) for remote control and setup (http://sid.local)
 - [Wireless communication](#bttf-network-bttfn) with [Time Circuits Display](https://circuitsetup.us/product/complete-time-circuits-display-kit/); used for synchronized time travels, speed-adapted patterns, alarm, night mode, fake power, remote control of SID through TCD keypad and [remote controlling](#remote-controlling-the-tcds-keypad) the TCD keypad.
 - [Home Assistant](#home-assistant--mqtt) (MQTT) support
 - [*Siddly*](#siddly) and [*Snake*](#snake) games
@@ -28,22 +28,12 @@ For information on updating the firmware of your SID, see [here](#firmware-insta
 
 #### What's new in version 2.01?
 
-Version 2.01 will be released in the first week of January 2027.
-<!--
 - A new feature of the Web Portal named "[Dash Board](#the-dash-board)" for remote controlling the SID is introduced.
 - Support for TCD "Dialogs" was added.
 - The startup animation is now optional.
 - MQTT messages to be displayed can now contain all ASCII chars.
 - More robost WiFi connect process when all props are powered on at the same time and in case of DHCP timeouts.
 - Future firmware updates can be done through SD card, without WiFi.
--->
-
-#### What's new in 2.00
-
-- Re-arrange WiFi Configuration page for a better user experience
-- BTTFN: "Hostname of TCD" now defaults to "timecircuits" instead of being empty. As a result, a factory-fresh FC now connects to a TCD in the network without any user configuration changes.
-- IR command sequence ```*123456ok``` now only deletes SID-AP password, and ```*123457ok``` deletes static IP config. Both lead to a reboot if applicable.
-- IR command sequence ```*697159ok```, when entered twice, resets all settings to factory defaults.
 
 ## Initial Setup
 
@@ -111,7 +101,7 @@ After completing WiFi setup, your SID is ready for use; you can also continue co
 
 ## The Web Portal
 
-The "Web Portal" is the SID's configuration web site. <!-- It features a Dash Board for remote control and provides pages to configure your SID. -->
+The "Web Portal" is the SID's configuration web site. It features a Dash Board for remote control and provides pages to configure your SID.
 
 | ![The Web Portal](img/cpm.png) |
 |:--:| 
@@ -399,7 +389,6 @@ Siddly is a simple game where puzzle pieces of various shapes fall down from the
 
 Snakes like apples (at least so I have heard). You control a snake that feels a profound urge to eat apples. After each eaten apple, the snake grows, and a new apple appears. Unfortunately, snakes don't like to hit their heads, so you need to watch out that the snake's head doesn't collide with its body.
 
-<!--
 ## The Dash Board
 
 The Dash Board is a page on the Web Portal that allows controlling many of the SID's features, such as triggering a Time Travel, selecting the idle sequence, switch between Idle and Spectrum Analyzer, and more. 
@@ -411,7 +400,6 @@ The Dash Board is a page on the Web Portal that allows controlling many of the S
 Remarks:
 - A red "X" after clicking a button means a feature is unavailable at the time or the action failed.
 - If you see a padlock and a "reload" symbol, the Dash Board is locked and you need to reload the page in order to unlock it. 
--->
 
 ## Connecting a Time Circuits Display
 
@@ -512,7 +500,7 @@ The SID supports MQTT protocol versions 3.1.1 and 5.0.
 
 Your SID can subscribe to a user-configured topic and display short messages received for this topic on its display. This can be used to display the status of other HA/MQTT devices, for instance alarm systems. 
 
-Only characters a-z/A-Z/0-9 are supported, the maximum length is - given the nature of the display - eight characters.
+The maximum message length is - given the nature of the display - eight characters. Only ASCII characters are supported.
 
 ### Control the SID via MQTT
 
@@ -602,14 +590,12 @@ To update the firmware of your SID
 - select the downloaded firmware file in the file selector, and
 - click on *Update*.
 
-<!--
 <details>
 <summary>Firmware update without WiFi</summary>
 You can also update the firmware of your SID without using WiFi, by means of an SD card. <i>Your SID must be running firmware 2.01 or later for this procedure.</i>
 - Copy the firmware file to the SD card and rename it to __sidfw.bin__,
 - put the card in the slot and power up.
 </details>
--->
 
 <details>
 <summary>Installing on a fresh ESP32...</summary>
@@ -627,11 +613,10 @@ Since any configured WiFi connection is deleted as well, the SID will reboot in 
 ## Appendix A: The Web Portal
 
 ### Main page
-<!--
+
 ##### &#9193; Dash Board
 
 This enters the [Dash Board](#the-dash-board).
--->
 
 ##### &#9193; WiFi Configuration
 
@@ -735,6 +720,10 @@ If this option is checked, [idle patterns](#basic-operation) 0 through 3 (with o
 
 This option setting, along with the current idle pattern number, is only saved if there is an SD card present. Without an SD card, this setting is always reset to "checked" upon power-up.
 
+##### &#9193; Play startup animation
+
+If this option is checked, the SID plays a startup animation upon boot. To skip this animation, uncheck this option.
+
 ##### &#9193; Skip time tunnel animation
 
 When set, the time travel sequence will not be animated (no flicker, no "moving bar"). Purists will want this option to be set; the default is unset.
@@ -785,10 +774,6 @@ If this option is checked, and your TCD is equipped with a fake power switch, th
 ##### &#9193; Follow TCD night-mode
 
 If this option is checked, and your TCD goes into night mode, the SID will activate the Screen Saver with a very short timeout. 
-
-##### &#9193; '0' and button trigger BTTFN-wide Time Travel
-
-<!-- remove-->If the SID is connected to a TCD through BTTFN, this option allows to trigger a synchronized time travel on all BTTFN-connected devices when pressing ```0``` on the IR remote control or pressing the external Time Travel button, just as if the Time Travel was triggered by the TCD. If this option is unchecked, pressing ```0``` or the Time Travel button only triggers a Time Travel sequence on the SID.
 
 ##### &#9193; Show clock when Screen Saver is active
 
@@ -857,7 +842,7 @@ The username (and optionally the password) to be used when connecting to the bro
 
 ##### &#9193; Topic to display
 
-An optional MQTT topic the SID subscribes to in order to display messages on its display. Only eight characters are shown, and only a-z/A-Z and 0-9.
+An optional MQTT topic the SID subscribes to in order to display messages on its display. Only eight characters are shown, no UTF-8 characters.
 
 ## Appendix B: LED signals
 
