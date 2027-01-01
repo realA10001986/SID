@@ -7,7 +7,7 @@
 #define wm_local_h
 
 #define DEVNAME "SID"
-#define WEBFORMID "S"
+#define WEBFORMID 'S'
 
 #define WM_MDNS
 
@@ -21,6 +21,8 @@
 #define WM_CCM
 
 #define WM_FWPROT "SID"
+
+#define WM_DASH
 
 //#define _A10001986_DBG
 //#define _A10001986_V_DBG
