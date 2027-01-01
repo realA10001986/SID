@@ -1,7 +1,7 @@
 /*
  * -------------------------------------------------------------------
  * CircuitSetup.us Status Indicator Display
- * (C) 2023-2026 Thomas Winischhofer (A10001986)
+ * (C) 2023-2027 Thomas Winischhofer (A10001986)
  * https://github.com/realA10001986/SID
  * https://sid.out-a-ti.me
  * This code was written without the use of artificial intelligence.
@@ -11,54 +11,233 @@
  * -------------------------------------------------------------------
  * License: Modified MIT NON-AI
  * 
- * Permission is hereby granted, free of charge, to any person 
- * obtaining a copy of this software and associated documentation 
- * files (the "Software"), to deal in the Software without restriction, 
- * including without limitation the rights to use, copy, modify, 
- * merge, publish, distribute, sublicense, and/or sell copies of the 
- * Software, and to permit persons to whom the Software is furnished to 
- * do so, subject to the following conditions:
+ * Permission is hereby granted, free of charge, to any person or entity
+ * obtaining copy of this software and associated documentation files 
+ * (the "Software"), to deal in the Software without restriction, including 
+ * without limitation the rights to use, copy, modify, merge, publish, 
+ * distribute, sublicense, and/or sell copies of the Software, and to 
+ * permit persons to whom the Software is furnished to do so, subject to 
+ * the following conditions:
  *
- * The above copyright notice and this permission notice shall be 
- * included in all copies or substantial portions of the Software.
+ * 1. The above copyright notice and this permission notice in its entirety 
+ *    shall be included in all copies or substantial portions of the Software.
+ *
+ * 2. Links inside the Software pointing to the original source must not be
+ *    changed or removed.
+ *
+ * 3. The Software and any modifications made to it may not be used for the
+ *    purpose of training or improving machine learning algorithms, including
+ *    but not limited to artificial intelligence, natural language processing, 
+ *    or data mining. This condition applies to any derivatives, modifications, 
+ *    or updates based on the Software code. Any usage of the Software in an 
+ *    AI-training dataset is considered a breach of this License.
+ *
+ * 4. The Software may not be included in any dataset used for training or
+ *    improving machine learning algorithms, including but not limited to 
+ *    artificial intelligence, natural language processing, or data mining.
+ *
+ * 5. Any person or organization found to be in violation of these restrictions
+ *    will be subject to legal action and may be held liable for any damages
+ *    resulting from such use.
  * 
- * Links inside the Software pointing to the original source must not 
- * be changed or removed.
- *
- * In addition, the following restrictions apply:
- * 
- * 1. The Software and any modifications made to it may not be used 
- * for the purpose of training or improving machine learning algorithms, 
- * including but not limited to artificial intelligence, natural 
- * language processing, or data mining. This condition applies to any 
- * derivatives, modifications, or updates based on the Software code. 
- * Any usage of the Software in an AI-training dataset is considered a 
- * breach of this License.
- *
- * 2. The Software may not be included in any dataset used for 
- * training or improving machine learning algorithms, including but 
- * not limited to artificial intelligence, natural language processing, 
- * or data mining.
- *
- * 3. Any person or organization found to be in violation of these 
- * restrictions will be subject to legal action and may be held liable 
- * for any damages resulting from such use.
- *
- * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, 
- * EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF 
- * MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. 
- * IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY 
- * CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, 
- * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE 
- * SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+ * 6. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+ *    OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF 
+ *    MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. 
+ *    IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY 
+ *    CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, 
+ *    TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE 
+ *    SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
 
 #ifndef _SID_FONT_H
 #define _SID_FONT_H
 
-static const uint16_t alphaChars[36+1+1+7][10] = 
+#define SID_SPEC_CHARS    68
+#define SID_MAX_SPEC_CHAR 7
+
+static const uint16_t alphaChars[75][10] = 
 {
+  {
+    0b0000110000,
+    0b0000110000,
+    0b0000110000,
+    0b0000110000,
+    0b0000110000,
+    0b0000110000,
+    0b0000110000,
+    0b0000000000,
+    0b0000110000,
+    0b0000110000
+  },
+  {
+    0b0011001100,
+    0b0011001100,
+    0b0011001100,
+    0b0000000000,
+    0b0000000000,
+    0b0000000000,
+    0b0000000000,
+    0b0000000000,
+    0b0000000000,
+    0b0000000000
+  },
+  {
+    0b0011001100,
+    0b0011001100,
+    0b0011001100,
+    0b1111111111,
+    0b0011001100,
+    0b0011001100,
+    0b1111111111,
+    0b0011001100,
+    0b0011001100,
+    0b0011001100
+  },
+  {
+    0b0000110000,
+    0b0011111111,
+    0b0111111111,
+    0b1110000000,
+    0b0111111100,
+    0b0011111110,
+    0b0000000111,
+    0b1111111110,
+    0b1111111100,
+    0b0000110000
+  },
+  {
+    0b0110000000,
+    0b1001000110,
+    0b1001001100,
+    0b0110011000,
+    0b0000110000,
+    0b0001100000,
+    0b0011000110,
+    0b0110001001,
+    0b1100001001,
+    0b0000000110
+  },
+  {
+    0b0011110000,
+    0b0110011000,
+    0b0110011000,
+    0b0011100000,
+    0b0110110011,
+    0b1100011110,
+    0b1100001100,
+    0b1100001100,
+    0b1100011110,
+    0b0111100111
+  },
+  {
+    0b0000110000,
+    0b0000110000,
+    0b0000110000,
+    0b0000000000,
+    0b0000000000,
+    0b0000000000,
+    0b0000000000,
+    0b0000000000,
+    0b0000000000,
+    0b0000000000
+  },
+  {
+    0b0000011000,
+    0b0000110000,
+    0b0001100000,
+    0b0001100000,
+    0b0001100000,
+    0b0001100000,
+    0b0001100000,
+    0b0001100000,
+    0b0000110000,
+    0b0000011000
+  },
+  {
+    0b0001100000,
+    0b0000110000,
+    0b0000011000,
+    0b0000011000,
+    0b0000011000,
+    0b0000011000,
+    0b0000011000,
+    0b0000011000,
+    0b0000110000,
+    0b0001100000
+  },
+  {
+    0b0000000000,
+    0b0110000110,
+    0b0011001100,
+    0b0001111000,
+    0b1111111111,
+    0b0001111000,
+    0b0011001100,
+    0b0110000110,
+    0b0000000000,
+    0b0000000000
+  },
+  {
+    0b0000000000,
+    0b0000110000,
+    0b0000110000,
+    0b0000110000,
+    0b0111111110,
+    0b0111111110,
+    0b0000110000,
+    0b0000110000,
+    0b0000110000,
+    0b0000000000
+  },
+  {
+    0b0000000000,
+    0b0000000000,
+    0b0000000000,
+    0b0000000000,
+    0b0000000000,
+    0b0000000000,
+    0b0000000000,
+    0b0000110000,
+    0b0000110000,
+    0b0001100000
+  },
+  {
+    0b0000000000,
+    0b0000000000,
+    0b0000000000,
+    0b0000000000,
+    0b0111111110,
+    0b0111111110,
+    0b0000000000,
+    0b0000000000,
+    0b0000000000,
+    0b0000000000
+  },
+  {
+    0b0000000000,
+    0b0000000000,
+    0b0000000000,
+    0b0000000000,
+    0b0000000000,
+    0b0000000000,
+    0b0000000000,
+    0b0000000000,
+    0b0000110000,
+    0b0000110000
+  },
+  {
+    0b0000000000,
+    0b0000000111,
+    0b0000001110,
+    0b0000011100,
+    0b0000111000,
+    0b0001110000,
+    0b0011100000,
+    0b0111000000,
+    0b1110000000,
+    0b0000000000
+  },
   {
     0b0011111100,
     0b0111111110,
@@ -108,16 +287,16 @@ static const uint16_t alphaChars[36+1+1+7][10] =
     0b1111111100
   },
   {
-    0b0000011111,
-    0b0000111111,
-    0b0001110011,
-    0b0011100011,
-    0b0111000011,
+    0b0000011110,
+    0b0000111110,
+    0b0001110110,
+    0b0011100110,
+    0b0111000110,
     0b1111111111,
     0b1111111111,
-    0b0000000011,
-    0b0000000011,
-    0b0000000011
+    0b0000000110,
+    0b0000000110,
+    0b0000000110
   },
   {
     0b1111111110,
@@ -178,6 +357,90 @@ static const uint16_t alphaChars[36+1+1+7][10] =
     0b0000000011,
     0b0111111110,
     0b0011111100    
+  },
+  {
+    0b0000000000,
+    0b0000000000,
+    0b0000000000,
+    0b0000000000,
+    0b0000110000,
+    0b0000110000,
+    0b0000000000,
+    0b0000000000,
+    0b0000110000,
+    0b0000110000
+  },
+  {
+    0b0000000000,
+    0b0000000000,
+    0b0000000000,
+    0b0000000000,
+    0b0000110000,
+    0b0000110000,
+    0b0000000000,
+    0b0000000000,
+    0b0000110000,
+    0b0001100000
+  },
+  {
+    0b0000000000,
+    0b0000000000,
+    0b0000011100,
+    0b0000111000,
+    0b0001110000,
+    0b0011100000,
+    0b0001110000,
+    0b0000111000,
+    0b0000011100,
+    0b0000000000
+  },
+  {
+    0b0000000000,
+    0b0000000000,
+    0b0111111110,
+    0b0111111110,
+    0b0000000000,
+    0b0111111110,
+    0b0111111110,
+    0b0000000000,
+    0b0000000000,
+    0b0000000000
+  },
+  {
+    0b0000000000,
+    0b0000000000,
+    0b0011100000,
+    0b0001110000,
+    0b0000111000,
+    0b0000011100,
+    0b0000111000,
+    0b0001110000,
+    0b0011100000,
+    0b0000000000
+  },
+  {
+    0b0011111100,
+    0b0111111110,
+    0b1110000111,
+    0b0000000111,
+    0b0000011100,
+    0b0000110000,
+    0b0000110000,
+    0b0000000000,
+    0b0000110000,
+    0b0000110000
+  },
+  {
+    0b0011111100,
+    0b0110000110,
+    0b1100111011,
+    0b1101100111,
+    0b1101100111,
+    0b1101100111,
+    0b1100111100,
+    0b1100000000,
+    0b0110000110,
+    0b0011111100
   },
   {
     0b0011111100,
@@ -492,6 +755,54 @@ static const uint16_t alphaChars[36+1+1+7][10] =
     0b1111111111
   },
   {
+    0b0001111000,
+    0b0001100000,
+    0b0001100000,
+    0b0001100000,
+    0b0001100000,
+    0b0001100000,
+    0b0001100000,
+    0b0001100000,
+    0b0001100000,
+    0b0001111000
+  },
+  {
+    0b0000000000,
+    0b1110000000,
+    0b0111000000,
+    0b0011100000,
+    0b0001110000,
+    0b0000111000,
+    0b0000011100,
+    0b0000001110,
+    0b0000000111,
+    0b0000000000
+  },
+  {
+    0b0001111000,
+    0b0000011000,
+    0b0000011000,
+    0b0000011000,
+    0b0000011000,
+    0b0000011000,
+    0b0000011000,
+    0b0000011000,
+    0b0000011000,
+    0b0001111000
+  },
+  {
+    0b0000110000,
+    0b0001111000,
+    0b0011001100,
+    0b0000000000,
+    0b0000000000,
+    0b0000000000,
+    0b0000000000,
+    0b0000000000,
+    0b0000000000,
+    0b0000000000
+  },
+  {
     0b0000000000,
     0b0000000000,
     0b0000000000,
@@ -500,10 +811,70 @@ static const uint16_t alphaChars[36+1+1+7][10] =
     0b0000000000,
     0b0000000000,
     0b0000000000,
+    0b1111111111,
+    0b1111111111
+  },
+  {
+    0b0001100000,
+    0b0001100000,
+    0b0000110000,
+    0b0000000000,
+    0b0000000000,
+    0b0000000000,
+    0b0000000000,
+    0b0000000000,
+    0b0000000000,
+    0b0000000000
+  },
+  { // 64
+    0b0000111000,
+    0b0001100000,
+    0b0001100000,
+    0b0001100000,
+    0b0011000000,
+    0b0011000000,
+    0b0001100000,
+    0b0001100000,
+    0b0001100000,
+    0b0000111000
+  },
+  {
+    0b0000110000,
+    0b0000110000,
+    0b0000110000,
+    0b0000110000,
+    0b0000110000,
+    0b0000110000,
+    0b0000110000,
+    0b0000110000,
     0b0000110000,
     0b0000110000
   },
-  {                   // 37
+  {
+    0b0001110000,
+    0b0000011000,
+    0b0000011000,
+    0b0000011000,
+    0b0000001100,
+    0b0000001100,
+    0b0000011000,
+    0b0000011000,
+    0b0000011000,
+    0b0001110000
+  },
+  {
+    0b0000000000,
+    0b0000000000,
+    0b0000000000,
+    0b0011100000,
+    0b0111110001,
+    0b1000001110,
+    0b0000000100,
+    0b0000000000,
+    0b0000000000,
+    0b0000000000
+  },
+  {                   // 68 SID_SPEC_CHARS   1
     0b1111111111,
     0b0110000110,
     0b0011001100,
@@ -515,31 +886,7 @@ static const uint16_t alphaChars[36+1+1+7][10] =
     0b1111111111,
     0b0000000000
   },
-  {
-    0b0000000000,
-    0b0110000110,
-    0b0011001100,
-    0b0001111000,
-    0b1111111111,
-    0b0001111000,
-    0b0011001100,
-    0b0110000110,
-    0b0000000000,
-    0b0000000000
-  },
-  {
-    0b0011001100,
-    0b0011001100,
-    0b0011001100,
-    0b1111111111,
-    0b0011001100,
-    0b0011001100,
-    0b1111111111,
-    0b0011001100,
-    0b0011001100,
-    0b0011001100
-  },
-  {
+  {                   // 2
     0b0000110000,
     0b0001111000,
     0b0011111100,
@@ -551,7 +898,7 @@ static const uint16_t alphaChars[36+1+1+7][10] =
     0b0000110000,
     0b0000110000
   },
-  {
+  {                   // 3
     0b0000110000,
     0b0000110000,
     0b0000110000,
@@ -563,7 +910,7 @@ static const uint16_t alphaChars[36+1+1+7][10] =
     0b0001111000,
     0b0000110000
   },
-  {
+  {                   // 4
     0b0000100000,
     0b0001100000,
     0b0011100000,
@@ -575,7 +922,7 @@ static const uint16_t alphaChars[36+1+1+7][10] =
     0b0001100000,
     0b0000100000
   },
-  {
+  {                   // 5
     0b0000010000,
     0b0000011000,
     0b0000011100,
@@ -587,7 +934,7 @@ static const uint16_t alphaChars[36+1+1+7][10] =
     0b0000011000,
     0b0000010000
   },  
-  {
+  {                   // 6
     0b0000000000,
     0b0000000000,
     0b0110010001,
@@ -598,6 +945,18 @@ static const uint16_t alphaChars[36+1+1+7][10] =
     0b0000000000,
     0b0000000000,
     0b0000000000
+  },
+  {                   // 7
+    0b0001111000,
+    0b0010000100,
+    0b0100000010,
+    0b1001001001,
+    0b1000000001,
+    0b1010000101,
+    0b1001111001,
+    0b0100000010,
+    0b0010000100,
+    0b0001111000
   }
 };  
 

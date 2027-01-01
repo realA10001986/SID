@@ -1,7 +1,7 @@
 /*
  * -------------------------------------------------------------------
  * CircuitSetup.us Status Indicator Display
- * (C) 2023-2026 Thomas Winischhofer (A10001986)
+ * (C) 2023-2027 Thomas Winischhofer (A10001986)
  * https://github.com/realA10001986/SID
  * https://sid.out-a-ti.me
  * This code was written without the use of artificial intelligence.
@@ -16,8 +16,8 @@
  ***                          Version Strings                          ***
  *************************************************************************/
 
-#define SID_VERSION       "V2.00"           // Do NOT change format.
-#define SID_VERSION_EXTRA "OCT182026"
+#define SID_VERSION       "V2.01"           // Do NOT change format.
+#define SID_VERSION_EXTRA "JAN012027"
 
 /*************************************************************************
  ***                           Miscellaneous                           ***
@@ -38,6 +38,19 @@
 
 //#define SID_DBG               // Generic except below
 //#define SID_DBG_NET           // Prop network related
+
+/*************************************************************************
+ ***                  esp32-arduino version detection                  ***
+ *************************************************************************/
+
+#if defined __has_include && __has_include(<esp_arduino_version.h>)
+#include <esp_arduino_version.h>
+#ifdef ESP_ARDUINO_VERSION_MAJOR
+    #if ESP_ARDUINO_VERSION >= ESP_ARDUINO_VERSION_VAL(3,0,0)
+    #error "ESP-arduino 2.x required"
+    #endif
+#endif
+#endif
 
 /*************************************************************************
  ***                             GPIO pins                             ***

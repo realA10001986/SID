@@ -1,7 +1,7 @@
 /*
  * -------------------------------------------------------------------
  * CircuitSetup.us Status Indicator Display
- * (C) 2023-2026 Thomas Winischhofer (A10001986)
+ * (C) 2023-2027 Thomas Winischhofer (A10001986)
  * https://github.com/realA10001986/SID
  * https://sid.out-a-ti.me
  * This code was written without the use of artificial intelligence.
@@ -11,46 +11,42 @@
  * -------------------------------------------------------------------
  * License: Modified MIT NON-AI
  * 
- * Permission is hereby granted, free of charge, to any person 
- * obtaining a copy of this software and associated documentation 
- * files (the "Software"), to deal in the Software without restriction, 
- * including without limitation the rights to use, copy, modify, 
- * merge, publish, distribute, sublicense, and/or sell copies of the 
- * Software, and to permit persons to whom the Software is furnished to 
- * do so, subject to the following conditions:
+ * Permission is hereby granted, free of charge, to any person or entity
+ * obtaining copy of this software and associated documentation files 
+ * (the "Software"), to deal in the Software without restriction, including 
+ * without limitation the rights to use, copy, modify, merge, publish, 
+ * distribute, sublicense, and/or sell copies of the Software, and to 
+ * permit persons to whom the Software is furnished to do so, subject to 
+ * the following conditions:
  *
- * The above copyright notice and this permission notice shall be 
- * included in all copies or substantial portions of the Software.
+ * 1. The above copyright notice and this permission notice in its entirety 
+ *    shall be included in all copies or substantial portions of the Software.
+ *
+ * 2. Links inside the Software pointing to the original source must not be
+ *    changed or removed.
+ *
+ * 3. The Software and any modifications made to it may not be used for the
+ *    purpose of training or improving machine learning algorithms, including
+ *    but not limited to artificial intelligence, natural language processing, 
+ *    or data mining. This condition applies to any derivatives, modifications, 
+ *    or updates based on the Software code. Any usage of the Software in an 
+ *    AI-training dataset is considered a breach of this License.
+ *
+ * 4. The Software may not be included in any dataset used for training or
+ *    improving machine learning algorithms, including but not limited to 
+ *    artificial intelligence, natural language processing, or data mining.
+ *
+ * 5. Any person or organization found to be in violation of these restrictions
+ *    will be subject to legal action and may be held liable for any damages
+ *    resulting from such use.
  * 
- * Links inside the Software pointing to the original source must not 
- * be changed or removed.
- *
- * In addition, the following restrictions apply:
- * 
- * 1. The Software and any modifications made to it may not be used 
- * for the purpose of training or improving machine learning algorithms, 
- * including but not limited to artificial intelligence, natural 
- * language processing, or data mining. This condition applies to any 
- * derivatives, modifications, or updates based on the Software code. 
- * Any usage of the Software in an AI-training dataset is considered a 
- * breach of this License.
- *
- * 2. The Software may not be included in any dataset used for 
- * training or improving machine learning algorithms, including but 
- * not limited to artificial intelligence, natural language processing, 
- * or data mining.
- *
- * 3. Any person or organization found to be in violation of these 
- * restrictions will be subject to legal action and may be held liable 
- * for any damages resulting from such use.
- *
- * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, 
- * EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF 
- * MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. 
- * IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY 
- * CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, 
- * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE 
- * SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+ * 6. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+ *    OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF 
+ *    MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. 
+ *    IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY 
+ *    CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, 
+ *    TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE 
+ *    SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
 #include "sid_global.h"
@@ -291,11 +287,11 @@ static const uint16_t translator[10][20][2] =
 #define SID_SIG_DURATION_IRL 30000
 
 static const uint16_t sigMaps[SID_SS_MAX][2] = { // [left=right, right=left]
-    { 0b1000000000, SID_SIG_DURATION },   // TCD-keypad remote control mode start
-    { 0b1100000000, SID_SIG_DURATION },   // TCD-keypad remote control mode end
-    { 0b1000000001, SID_SIG_DURATION },   // Bad IR input, or input unsuccessful
-    { 0b0000110000, SID_SIG_DURATION },   // IR input OK and successful
-    { 0b0101010101, SID_SIG_DURATION },   // Update available
+    { 0b1000000000, SID_SIG_DURATION },       // TCD-keypad remote control mode start
+    { 0b1100000000, SID_SIG_DURATION },       // TCD-keypad remote control mode end
+    { 0b1000000001, SID_SIG_DURATION },       // Bad IR input, or input unsuccessful
+    { 0b0000110000, SID_SIG_DURATION },       // IR input OK and successful
+    { 0b0101010101, SID_SIG_DURATION },       // Update available
     { 0b0000011111, SID_SIG_DURATION_IRL },   // Start of Command entry feedback block (must be at end)
     { 0b1111100000, SID_SIG_DURATION_IRL },
     { 0b0000000000, SID_SIG_DURATION_CMD },   // Start of Command entry feedback block (must be at end)
@@ -613,34 +609,17 @@ void sidDisplay::drawLetterAndShow(char alpha, int x, int y)
         clearDisplayDirect();
         return;
     }
-    
-    if(alpha >= '0' && alpha <= '9') {
-        alpha -= '0';
-    } else if(alpha >= 'A' && alpha <= 'Z') {
-        alpha -= ('A' - 10);
-    } else if(alpha >= 'a' && alpha <= 'z') {
-        alpha -= ('a' - 10);
-    } else if(alpha == '.') {
-        alpha = 36;
-    } else if(alpha == '&') {
-        alpha = 37;
-    } else if(alpha == '*') {
-        alpha = 38;
-    } else if(alpha == '#') {
-        alpha = 39;
-    } else if(alpha == '^') {
-        alpha = 40;
-    } else if(alpha == '$') {
-        alpha = 41;
-    } else if(alpha == '<') {
-        alpha = 42;
-    } else if(alpha == '>') {
-        alpha = 43;
-    } else if(alpha == '~') {
-        alpha = 44;
+
+    if(alpha <= 32 || alpha >= 127) {
+        if(alpha >= 1 && alpha <= SID_MAX_SPEC_CHAR) alpha += (SID_SPEC_CHARS-1);
+        else {
+            clearDisplayDirect();
+            return;
+        }
     } else {
-        clearDisplayDirect();
-        return;
+        if(alpha >= 'a' && alpha <= 'z') alpha &= ~0x20;
+        else if(alpha >= '{')            alpha -= 26;
+        alpha -= 33;
     }
 
     if(x < 0) {

@@ -1,7 +1,7 @@
 /*
  * -------------------------------------------------------------------
  * CircuitSetup.us Status Indicator Display
- * (C) 2023-2026 Thomas Winischhofer (A10001986)
+ * (C) 2023-2027 Thomas Winischhofer (A10001986)
  * https://github.com/realA10001986/SID
  * https://sid.out-a-ti.me
  * This code was written without the use of artificial intelligence.
@@ -11,46 +11,42 @@
  * -------------------------------------------------------------------
  * License: Modified MIT NON-AI
  * 
- * Permission is hereby granted, free of charge, to any person 
- * obtaining a copy of this software and associated documentation 
- * files (the "Software"), to deal in the Software without restriction, 
- * including without limitation the rights to use, copy, modify, 
- * merge, publish, distribute, sublicense, and/or sell copies of the 
- * Software, and to permit persons to whom the Software is furnished to 
- * do so, subject to the following conditions:
+ * Permission is hereby granted, free of charge, to any person or entity
+ * obtaining copy of this software and associated documentation files 
+ * (the "Software"), to deal in the Software without restriction, including 
+ * without limitation the rights to use, copy, modify, merge, publish, 
+ * distribute, sublicense, and/or sell copies of the Software, and to 
+ * permit persons to whom the Software is furnished to do so, subject to 
+ * the following conditions:
  *
- * The above copyright notice and this permission notice shall be 
- * included in all copies or substantial portions of the Software.
+ * 1. The above copyright notice and this permission notice in its entirety 
+ *    shall be included in all copies or substantial portions of the Software.
+ *
+ * 2. Links inside the Software pointing to the original source must not be
+ *    changed or removed.
+ *
+ * 3. The Software and any modifications made to it may not be used for the
+ *    purpose of training or improving machine learning algorithms, including
+ *    but not limited to artificial intelligence, natural language processing, 
+ *    or data mining. This condition applies to any derivatives, modifications, 
+ *    or updates based on the Software code. Any usage of the Software in an 
+ *    AI-training dataset is considered a breach of this License.
+ *
+ * 4. The Software may not be included in any dataset used for training or
+ *    improving machine learning algorithms, including but not limited to 
+ *    artificial intelligence, natural language processing, or data mining.
+ *
+ * 5. Any person or organization found to be in violation of these restrictions
+ *    will be subject to legal action and may be held liable for any damages
+ *    resulting from such use.
  * 
- * Links inside the Software pointing to the original source must not 
- * be changed or removed.
- *
- * In addition, the following restrictions apply:
- * 
- * 1. The Software and any modifications made to it may not be used 
- * for the purpose of training or improving machine learning algorithms, 
- * including but not limited to artificial intelligence, natural 
- * language processing, or data mining. This condition applies to any 
- * derivatives, modifications, or updates based on the Software code. 
- * Any usage of the Software in an AI-training dataset is considered a 
- * breach of this License.
- *
- * 2. The Software may not be included in any dataset used for 
- * training or improving machine learning algorithms, including but 
- * not limited to artificial intelligence, natural language processing, 
- * or data mining.
- *
- * 3. Any person or organization found to be in violation of these 
- * restrictions will be subject to legal action and may be held liable 
- * for any damages resulting from such use.
- *
- * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, 
- * EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF 
- * MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. 
- * IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY 
- * CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, 
- * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE 
- * SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+ * 6. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+ *    OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF 
+ *    MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. 
+ *    IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY 
+ *    CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, 
+ *    TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE 
+ *    SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
 #include "sid_global.h"
@@ -60,7 +56,7 @@
 #include "input.h"
 
 #include "sid_main.h"
-#include "sid_settings.h"
+#include "sid_config.h"
 #include "sid_wifi.h"
 #include "sid_sa.h"
 #include "sid_siddly.h"
@@ -156,7 +152,8 @@ static const uint8_t idle5[ID5_STEPS][10] = {
 
 static bool useTCDS     = false;
 static bool usingTCDS   = false;
-static bool spdIsNonGPS = false;
+static bool spdIsGPS    = false;
+static bool spdIsRoR    = false;
 static int16_t tcdSpeed = -1;
 static int16_t prevTCDSpeed = -2;
 static int16_t oldTCDSpeed  = -2;
@@ -311,6 +308,8 @@ static unsigned long brichgnow = 0;
 static unsigned long ipachgnow = 0;
 static unsigned long irlchgnow = 0;
 static unsigned long bmdchgnow = 0;
+static unsigned long sachgnow  = 0;
+static unsigned long strchgnow = 0;
 
 static unsigned long ssLastActivity = 0;
 static unsigned long ssDelay = 0;
@@ -357,8 +356,8 @@ static uint32_t remote_codes[NUM_IR_KEYS][NUM_REM_TYPES] = {
 };
 
 #define INPUTLEN_MAX 6
-static char          inputBuffer[INPUTLEN_MAX + 2];
-static char          inputBackup[INPUTLEN_MAX + 2];
+static char          inputBuffer[INPUTLEN_MAX + 8];
+static char          inputBackup[INPUTLEN_MAX + 8];
 static int           inputIndex = 0;
 static bool          inputRecord = false;
 static unsigned long lastKeyPressed = 0;
@@ -385,7 +384,7 @@ static int           IRLearnIndex = 0, IRLearnCount = 0;
 static unsigned long IRLearnNow;
 static unsigned long IRFBLearnNow;
 static bool          IRLearnBlink = false;
-static const char    IRLearnKeys[] = "0123456789*#^$<>~";
+static const char    IRLearnKeys[] = "0123456789*#\x02\x03\x04\x05\x06";
 static bool          triggerIRLN = false;
 static unsigned long triggerIRLNNow;
 
@@ -394,9 +393,14 @@ static bool          remoteAllowed = false;
 static bool          remMode = false;
 static bool          remHoldKey = false;
 
+static unsigned long pdsNow = 0;
+static int16_t       pdsSeg[3] = { 0 };
+
 #define BTTFN_VERSION              1
 #define BTTFN_SUP_MC            0x80
 #define BTTFN_SUP_ND            0x40
+#define BTTFN_SUP_DB            0x20
+#define BTTFN_DC_VERSION           1
 #define BTTF_PACKET_SIZE          48
 #define BTTF_DEFAULT_LOCAL_PORT 1338    // 1339, 1340 for multicast
 #define BTTFN_POLL_INT          1000
@@ -426,6 +430,7 @@ static bool          remHoldKey = false;
 #define BTTFN_NOT_VSR_CMD  12
 #define BTTFN_NOT_SPD      15
 #define BTTFN_NOT_INFO     16
+#define BTTFN_NOT_PDS      17
 #define BTTFN_NOT_DATA     128  // bit only, not value
 #define BTTFN_REMCMD_KP_PING    4
 #define BTTFN_REMCMD_KP_KEY     5
@@ -550,7 +555,7 @@ static void showChar(const char text);
 static void fadeOutChar();
 
 static void span_start();
-static void span_stop(bool skipClearDisplay = false);
+static void span_stop();
 static void siddly_start();
 static void siddly_stop();
 static void snake_start();
@@ -558,6 +563,8 @@ static void snake_stop();
 
 static void inc_bri();
 static void dec_bri();
+
+static void showDialogSegments(int16_t *s);
 
 static void ttkeyScan();
 static void TTKeyPressed();
@@ -578,12 +585,12 @@ static void bttfn_loop_quick();
 
 void main_boot()
 {
-    // Boot display, keep it dark
-    sid.begin();
-
     // Reset TT-OUT
     pinMode(TT_OUT_PIN, OUTPUT);
     digitalWrite(TT_OUT_PIN, LOW);
+    
+    // Boot display, keep it dark
+    sid.begin();
 }
 
 void main_setup()
@@ -610,7 +617,7 @@ void main_setup()
     useTCDS = evalBool(settings.useTCDS);
     useNM = evalBool(settings.useNM);
     useFPO = evalBool(settings.useFPO);
-    bttfnTT = evalBool(settings.bttfnTT);
+    bttfnTT = true; //evalBool(settings.bttfnTT);
     ssClock = evalBool(settings.ssClock);
     ssClockOffinNM = evalBool(settings.ssClockOffNM);
 
@@ -647,11 +654,11 @@ void main_setup()
     }
     
     if(showUpdAvail && updateAvailable()) {
-        //sid.clearBuf();   // aleady clear at this point
+        //sid.clearBuf();   // already clear at this point
         //sid.clearDisplayDirect();
         sid.specialSig(SID_SS_UPDAVAIL);
         sid.show();
-        delay(500);
+        delay(1000);
         sid.specialSig(SID_SS_STOP);
         sid.clearBuf();
         sid.clearDisplayDirect();
@@ -892,8 +899,8 @@ void main_loop()
     if(isTTKeyHeld) {
         isTTKeyHeld = isTTKeyPressed = false;
         if(FPBUnitIsOn && !TTrunning) {
-            ssEnd();
             if(!IRLearning) {
+                ssEnd();
                 span_stop();
                 siddly_stop();
                 snake_stop();
@@ -1017,7 +1024,6 @@ void main_loop()
                         }
     
                         if(saActive) {
-                            //span_stop(true);
                             sa_deactivate();
                             TTSAStopped = true;
                         }
@@ -1281,9 +1287,11 @@ void main_loop()
                     // play alarm sequence
                     showWordSequence("ALARM", 4);
                     networkAlarm = false;
+                #ifdef HAVE_MQTT
                 } else if(mqttDisp) {
                     showWordSequence(mqttMsg, 4);
                     mqttDisp = 0;
+                #endif
                 } else {
                     hashTri = hashCnt = 0;
                     show_ts();
@@ -1297,8 +1305,10 @@ void main_loop()
 
                 // Wake up on RotEnc/Remote speed changes; on GPS only if old speed was <=0
                 if(tcdSpeed != oldTCDSpeed) {
-                    if(FPBUnitIsOn && (spdIsNonGPS || oldTCDSpeed <= 0) && tcdSpeed >= 0) {
-                        wakeup();
+                    if(FPBUnitIsOn && tcdSpeed >= 0) {
+                        if((spdIsGPS && oldTCDSpeed <= 0) || spdIsRoR) {
+                            wakeup();
+                        }
                     }
                     oldTCDSpeed = tcdSpeed;
                 }
@@ -1331,12 +1341,15 @@ void main_loop()
         }
         
     } else if(saActive) {
+
+        // Disable SA when entering night mode
         if(sidNM != oldSidNM) {
             if(sidNM) {
                 span_stop();
             }
             oldSidNM = sidNM;
         }
+
     }
 
     // Follow TCD night mode
@@ -1369,6 +1382,7 @@ void main_loop()
             BTTFNstartPolling = millis();
             BTTFNstopGrowInt = false;
             BTTFNBootTO = true;
+            pdsNow = 0;
         }
     }
 
@@ -1389,6 +1403,31 @@ void main_loop()
             // Save boot mode 10 seconds after last change
             bmdchgnow = 0;
             saveBootMode();
+        } else if(sachgnow && (now - sachgnow > 10000)) {
+            sachgnow = 0;
+            saveSASettings();
+        } else if(strchgnow && (now - strchgnow > 10000)) {
+            strchgnow = 0;
+            saveStrict();
+        }
+    }
+
+    if(pdsNow) {
+        pdsNow = 0;
+        if(!TTrunning && FPBUnitIsOn && !IRLearning) {
+            if(pdsSeg[0]) {
+                bool saa;
+                if((saa = saActive)) {
+                    span_stop();
+                }
+                if(!siActive && !snActive) {
+                    ssEnd();
+                    showDialogSegments(pdsSeg);
+                }
+                if(saa) {
+                    span_start();
+                }
+            }
         }
     }
 }
@@ -1413,6 +1452,16 @@ void flushDelayedSave()
     if(bmdchgnow) {
         bmdchgnow = 0;
         saveBootMode();
+    }
+
+    if(sachgnow) {
+        sachgnow = 0;
+        saveSASettings();
+    }
+    
+    if(strchgnow) {
+        strchgnow = 0;
+        saveStrict();
     }
 }
 
@@ -1949,19 +1998,31 @@ static void timeTravel(bool TCDtriggered, uint16_t P0Dur, uint16_t P1Dur)
     #endif
 }
 
+static void global_timetravel()
+{
+    if(TTrunning || IRLearning) return;
+
+    if(!bttfnTT || !bttfn_trigger_tt()) {
+        timeTravel(false);
+    }
+}
+
 static void play_startup()
 {
-    const uint8_t q[10] = {
+    static const uint8_t q[10] = {
         27, 26, 20, 27, 20, 25, 28, 20, 25, 28
     };
-    const uint8_t qs[10] = {
+    static const uint8_t qs[10] = {
         24, 20, 20, 28, 20, 20, 20, 20, 20, 20
     };
-    const uint8_t q4[10] = {
+    static const uint8_t q4[10] = {
         20, 20, 20, 20, 20, 27, 27, 27, 27, 27
     };
     uint8_t w[10];
     uint8_t oldBri = sid.getBrightness();
+
+    if(!evalBool(settings.playStartup))
+        return;
 
     blockScan++;
     // Not long enough to justify sidBusy
@@ -2129,6 +2190,7 @@ void setIdleMode(int idleNo)
     if(temp != idleMode) {
         if(idleMode == SID_IDLE_IDC) {
             LMState = LMIdx = 0;
+            setIp5Unl();
         } else if(idleMode == SID_IDLE_BL) {
             id5idx = 0;
         }
@@ -2137,11 +2199,72 @@ void setIdleMode(int idleNo)
     storeIdlePat();
 }
 
+static void chgStrict()
+{
+    storeStrict();
+    strchgnow = millisNonZero();
+    updateConfigPortalStrictValue();
+}
+
 static void toggleStrictMode()
 {
     strictMode = !strictMode;
-    saveStrict();
-    updateConfigPortalStrictValue();
+    chgStrict();
+}
+
+void enableStrictMode()
+{
+    strictMode = true;
+    chgStrict();
+}
+
+void disableStrictMode()
+{
+    strictMode = false;
+    chgStrict();
+}
+
+static void chgSASettings()
+{
+    storeSASettings();
+    sachgnow = millisNonZero();
+    updateConfigPortalSAValues();
+}
+
+static void togglePeaks()
+{
+    doPeaks = !doPeaks;
+    chgSASettings();
+}
+
+void enablePeaks()
+{
+    doPeaks = true;
+    chgSASettings();
+}
+
+void disablePeaks()
+{
+    doPeaks = false;
+    chgSASettings();
+}
+
+static void toggleMirror()
+{
+    doMirror = !doMirror;
+    chgSASettings();
+}
+
+void enableMirror()
+{
+    doMirror = true;
+    chgSASettings();
+}
+
+void disableMirror()
+{
+    doMirror = false;
+    chgSASettings();
 }
 
 static void changeBootMode(uint8_t bM)
@@ -2230,25 +2353,23 @@ static void handleIRinput()
             IRLearnIndex++;
             IRLearnCount = 0;
             if(IRLearnIndex == NUM_IR_KEYS) {
+                saveIRKeys();
                 fadeOutChar();
                 sid.specialSig(SID_SS_STOP);
                 showWordSequence("DONE", 2);
-                IRLearning = false;
-                saveIRKeys();
+                endIRLearn(false);
             }
         } else {
             fadeOutChar();
             sid.specialSig(SID_SS_STOP);
             showWordSequence("ERROR", 2);
-            IRLearning = false;
+            endIRLearn(true);
         }
         if(IRLearning) {
             fadeOutChar();
             sid.specialSig(SID_SS_IRL1+IRLearnCount);
             showChar(IRLearnKeys[IRLearnIndex]);
             IRLearnNow = millis();
-        } else {
-            endIRLearn(false);
         }
         return;
     }
@@ -2375,9 +2496,7 @@ static void handleIRKey(int key)
         } else if (snActive) {
             // Nothing
         } else {
-            if(!bttfnTT || !bttfn_trigger_tt()) {
-                timeTravel(false);
-            }
+            global_timetravel();
         }
         break;
     case 1:                           // 1: si/sn: new game (restart)
@@ -2566,10 +2685,7 @@ static void handleRemoteCommand()
         if(!command) return;
     }
 
-    if(ssActive) {
-        ssEnd();
-    }
-    ssRestartTimer();
+    ssEnd();
 
     // Some translation
     if(command < 10) {
@@ -2616,28 +2732,8 @@ static void handleRemoteCommand()
         // Backup current IR input buffer
         memcpy(inputBackup, inputBuffer, sizeof(inputBuffer));
     
-        if(command < 100) {
-          
-            sprintf(inputBuffer, "%02d", command);
-            
-        } else if(command < 1000) {
-          
-            sprintf(inputBuffer, "%03d", command);
-            
-        } else if(command < 10000) {
-      
-            sprintf(inputBuffer, "%04d", command);
-        
-        } else if(command < 100000) {
-    
-            sprintf(inputBuffer, "%05d", command);
-            
-        } else {
-          
-            sprintf(inputBuffer, "%06d", command);
-    
-        }
-    
+        sprintf(inputBuffer, "%d", command);
+
         doInpReaction = execute(false, injected);
 
         // Restore current IR input buffer
@@ -2664,7 +2760,7 @@ static int execute(bool isIR, bool injected)
     int  inputReaction = 0;
     bool isIRLocked = (isIR && !injected) ? irLocked : false;
     bool oldRestoreToFact = restoreToFact;
-    uint16_t temp;
+    int  cmd = atoi(inputBuffer);
     unsigned long now = millisNonZero();
 
     switch(strlen(inputBuffer)) {
@@ -2676,18 +2772,17 @@ static int execute(bool isIR, bool injected)
         break;
 
     case 2:
-        temp = atoi(inputBuffer);
-        if(temp >= 10 && temp <= 19) {            // *10-*15 idle pattern
+        if(cmd >= 10 && cmd <= 19) {            // *10-*15 idle pattern
             if(!isIRLocked) {
-                if(temp <= (10 + SID_MAX_IDLE_MODE)) {
-                    setIdleMode(temp - 10);
+                if(cmd <= (10 + SID_MAX_IDLE_MODE)) {
+                    setIdleMode(cmd - 10);
                     inputReaction = 1;
                 } else {
                     inputReaction = -1;
                 }
             }
         } else {
-            switch(temp) {
+            switch(cmd) {
             case 20:                              // *20 idle mode
                 if(!isIRLocked) {
                     if(!TTrunning) {
@@ -2743,9 +2838,7 @@ static int execute(bool isIR, bool injected)
             case 61:                              // *61  enable/disable "peaks" in Spectrum Analyzer
                 if(!isIRLocked) {
                     if(!TTrunning) {
-                        doPeaks = !doPeaks;
-                        saveSASettings();
-                        updateConfigPortalSAValues();
+                        togglePeaks();
                         inputReaction = 1;
                     } else inputReaction = -1;
                 }
@@ -2773,9 +2866,7 @@ static int execute(bool isIR, bool injected)
             case 64:                              // *64  enable/disable "mirror mode" in Spectrum Analyzer
                 if(!isIRLocked) {
                     if(!TTrunning) {
-                        doMirror = !doMirror;
-                        saveSASettings();
-                        updateConfigPortalSAValues();
+                        toggleMirror();
                         inputReaction = 1;
                     } else inputReaction = -1;
                 }
@@ -2866,23 +2957,22 @@ static int execute(bool isIR, bool injected)
 
     case 3:
         if(!isIRLocked) {
-            temp = atoi(inputBuffer);
-            if(temp >= 400 && temp <= 415) {      // 400-415: Brightness
+            if(cmd >= 400 && cmd <= 415) {      // 400-415: Brightness
                 if(!TTrunning) {
-                    sid.setBrightness(temp - 400);
+                    sid.setBrightness(cmd - 400);
                     brichgnow = now;
                     storeBrightness();
                     inputReaction = 1;
                 } else inputReaction = -1;
             } else {
-                switch(temp) {
+                switch(cmd) {
                 case 990:                         // 990/991: Disable/enable car mode
                 case 991:
                     if(!injected) {
                         if(!TTrunning) {
                             bool ocm = carMode;
                             inputReaction = 1;         
-                            if(temp == 991) {
+                            if(cmd == 991) {
                                 if(*settings.cm_ssid) carMode = true;
                                 else inputReaction = -1;
                             } else {
@@ -2909,31 +2999,36 @@ static int execute(bool isIR, bool injected)
         }
         break;
 
-    case 4:                                               // 1000 - 9999 MQTT commands
+    case 4:                                               // 1000 - 9999 MQTT/DB commands
 
-        #ifdef HAVE_MQTT
         if(!isIR && !injected) {
                   
-            temp = atoi(inputBuffer) - 1000;
+            cmd -= 1000;
 
-            switch(temp) {
+            switch(cmd) {
             case 0:
                 // Trigger stand-alone Time Travel
-                if(!TTrunning) {
-                    timeTravel(false);
-                }
+                timeTravel(false);
+                break;
+            case 8999:
+                global_timetravel();
                 break;
             }
         }
-        #endif
 
         break;
             
     case 5:
         if(!isIRLocked) {
-            switch(atoi(inputBuffer)) {
+
+            bool temp = true;
+
+            switch(cmd) {
+            case 53280:
+                temp = false;
+                // fall through
             case 53281:
-                showUpdAvail = !showUpdAvail;
+                showUpdAvail = temp;
                 saveUpdAvail();
                 inputReaction = 1;
                 break;
@@ -2959,7 +3054,7 @@ static int execute(bool isIR, bool injected)
         if(!isIRLocked) {
             if(!TTrunning) {
                 if(!injected) {
-                    if(!strncmp(inputBuffer, "12345", 5)) {
+                    if(cmd / 10 == 12345) {
                         bool reb = false;
                         switch(inputBuffer[5]) {
                         case '6':                           // *123456ok deletes SID-AP password (and reboots if applicable)
@@ -2974,6 +3069,8 @@ static int execute(bool isIR, bool injected)
                             inputReaction = 1;
                             reb = deleteIpSettings();
                             break;
+                        default:
+                            inputReaction = -1;
                         }
                         flushDelayedSave();
                         if(reb) {
@@ -2986,17 +3083,17 @@ static int execute(bool isIR, bool injected)
                             delay(1000);
                             esp_restart();
                         }
-                    } else if(!strcmp(inputBuffer, "654321")) {
+                    } else if(cmd == 654321) {
                         deleteIRKeys();                   // *654321ok deletes learned IR remote
                         for(int i = 0; i < NUM_IR_KEYS; i++) {
                             remote_codes[i][REM_KEYS_LEARNED] = 0;
                         }
                         inputReaction = 1;
-                    } else if(!strcmp(inputBuffer, "987654")) {
+                    } else if(cmd == 987654) {
                         triggerIRLN = true;               // *987654ok initates IR learning. Timer for showing command feedback a bit.
                         triggerIRLNNow = millis();
                         inputReaction = 1;
-                    } else if(!strcmp(inputBuffer, "697159")) {
+                    } else if(cmd == 697159) {
                         if(!restoreToFact) {              // *697159ok restores factory defaults
                             restoreToFact = true;         // (needs to be entered twice)
                             inputReaction = 1;
@@ -3042,13 +3139,10 @@ static void span_start()
     sa_activate();
 }
 
-static void span_stop(bool skipClearDisplay)
+static void span_stop()
 {
     if(saActive) {
         sa_deactivate();
-        if(skipClearDisplay) {
-            sid.clearDisplayDirect();
-        }
         LMState = LMIdx = id5idx = 0;
     }
 }
@@ -3109,7 +3203,7 @@ void showWaitSequence(bool force)
     ssEnd();
     if(force) sid.on();
     sid.clearDisplayDirect();
-    sid.drawLetterAndShow('&', 0, 8);
+    sid.drawLetterAndShow('\x01', 0, 8);
 }
 
 void endWaitSequence()
@@ -3134,12 +3228,17 @@ static void fadeOut()
     }
 }
 
-void showWordSequence(const char *text, int speed)
+void showWordSequence(const char *text, int speed, bool breakOnNewSeg)
 {
     const int speedDelay[6] = { 100, 200, 300, 400, 500, 1000 };
+    bool doFade = !(speed & 0x80);
+
+    speed &= 0x7f;
 
     if(speed < 0) speed = 0;
     else if(speed > 5) speed = 5;
+
+    if(!text || !*text) return;
 
     blockScan++;
     sidBusy++;
@@ -3148,9 +3247,15 @@ void showWordSequence(const char *text, int speed)
     for(int i = 0; i < strlen(text); i++) {
         sid.drawLetterAndShow(text[i], 0, 8);
         sid.setBrightness(255);
-        mydelay(speedDelay[speed], false);
-        fadeOut();
-        mydelay(50, false);
+        for(int j = 0; j < speedDelay[speed] / 100; j++) {
+            mydelay(100, false);
+            if(breakOnNewSeg && pdsNow) break;
+        }
+        if(doFade) {
+            fadeOut();
+            mydelay(50, false);
+        }
+        if(breakOnNewSeg && pdsNow) break;
     }
     sid.clearDisplayDirect();
     sid.setBrightness(255);
@@ -3166,6 +3271,50 @@ static void showChar(const char text)
 {
     sid.clearDisplayDirect();
     sid.drawLetterAndShow(text, 0, 8);
+}
+
+#define MAX_WSEQS 3
+#define STYP_WORD 0
+#define STYP_CHAR 1
+static const struct {
+    uint8_t    type;
+    uint8_t    spd;   // | 0x80 = no fade between chars (for animations)
+    const char *msg;
+} wseqs[MAX_WSEQS] = {
+    { STYP_WORD, 1,  "I AM SID" },    // 0
+    { STYP_CHAR, 50, "\x07" },        // 1
+    { STYP_WORD, 1,  ""}
+};
+
+static void showDialogSegments(int16_t *s)
+{
+    int numSeg = s[0] & 0x00ff;
+
+    if(!numSeg) return;
+    
+    blockScan++;
+    sidBusy++;
+    for(int i = 1; i <= numSeg; i++) {
+        if(s[i] < MAX_WSEQS) {
+            if(wseqs[s[i]].type == STYP_WORD) {
+                showWordSequence(wseqs[s[i]].msg, wseqs[s[i]].spd, true);
+            } else {
+                showChar(wseqs[s[i]].msg[0]);
+                for(int j = 0; j < wseqs[s[i]].spd; j++) {
+                    mydelay(100, false);
+                    if(pdsNow) break;
+                }
+                fadeOut();
+                sid.clearDisplayDirect();
+                sid.setBrightness(255);
+                LMState = LMIdx = id5idx = 0;
+            }
+        }
+        if(pdsNow) break;
+    }
+    blockScan--;
+    sidBusy--;
+    ir_remote.loop();     // Ignore IR received in the meantime
 }
 
 static void fadeOutChar()
@@ -3311,23 +3460,25 @@ static void ssUpdateClock()
 // Prepare TT: Stop games, disable s-s
 void prepareTT()
 {
-    // Prepare for time travel
+    doPrepareTT = false;
+
     ssEnd();
+
     siddly_stop();
     snake_stop();
-
-    doPrepareTT = false;
 }
 
 // Wakeup: Sent by TCD upon entering dest date,
-// return from tt, triggering delayed tt via ETT
-// For audio-visually synchronized behavior
+// return from tt, triggering delayed tt via ETT.
+// Also called when GPS/RotEnc/Remote speed is changed
 void wakeup()
 {
+    // Clear here since this is called from two
+    // places, no need to execute this twice
+    doWakeup = false;
+    
     // End screen saver
     ssEnd();
-
-    doWakeup = false;
 }
 
 static void setTTOUT(uint8_t stat)
@@ -3391,13 +3542,18 @@ static bool check_packet(uint8_t *buf)
     return (buf[BTTF_PACKET_SIZE - 1] == a);
 }
 
-void addCmdQueue(uint32_t command)
+bool addCmdQueue(uint32_t command)
 {    
-    if(!command) return;
+    if(!command) return false;
+
+    if(commandQueue[iCmdIdx])
+        return false;
 
     commandQueue[iCmdIdx] = command;
     iCmdIdx++;
     iCmdIdx &= 0x0f;
+
+    return true;
 }
 
 static void bttfn_eval_response(uint8_t *buf, bool checkCaps)
@@ -3425,7 +3581,15 @@ static void bttfn_eval_response(uint8_t *buf, bool checkCaps)
     if(buf[5] & 0x02) {
         tcdSpeed = (int16_t)(buf[18] | (buf[19] << 8));
         if(tcdSpeed > 88) tcdSpeed = 88;
-        spdIsNonGPS = !!(buf[26] & (0x80|0x20));    // Speed is from RotEnc or Remote
+        if(!(spdIsRoR = !!(buf[26] & (0x80|0x20)))) {    // Speed is from RotEnc or Remote
+            if((buf[31] & 0x80) && (buf[32] & 0x02)) {
+                spdIsGPS = !!(buf[34] & 0x01);
+            } else {
+                spdIsGPS = true;
+            }
+        } else {
+            spdIsGPS = false;
+        }
     }
 
     if(buf[5] & 0x10) {
@@ -3489,9 +3653,14 @@ static void handle_tcd_notification(uint8_t *buf)
     case BTTFN_NOT_SPD:
         seqCnt = GET32(buf, 12);
         if(seqCnt > bttfnTCDSeqCnt || seqCnt == 1 ) {
+            spdIsGPS = spdIsRoR =  false;
             switch(buf[8] | (buf[9] << 8)) {
             case BTTFN_SSRC_GPS:
-                spdIsNonGPS = false;
+                spdIsGPS = true;
+                break;
+            case BTTFN_SSRC_ROTENC:
+            case BTTFN_SSRC_REM:
+                spdIsRoR = true;
                 break;
             case BTTFN_SSRC_P1:
                 // If packets come out-of-order, we might
@@ -3501,7 +3670,7 @@ static void handle_tcd_notification(uint8_t *buf)
                 if(!TTrunning) return;
                 // fall through
             default:
-                spdIsNonGPS = true;
+                 break;
             }
             tcdSpeed = (int16_t)(buf[6] | (buf[7] << 8));
             if(tcdSpeed > 88) tcdSpeed = 88;
@@ -3569,6 +3738,12 @@ static void handle_tcd_notification(uint8_t *buf)
                 bttfnDateNow = millis();
             }
         }
+        break;
+    case BTTFN_NOT_PDS:
+        pdsNow = millisNonZero();
+        pdsSeg[0] = (int16_t)((buf[7] << 8) | buf[6]);
+        pdsSeg[1] = (int16_t)((buf[9] << 8) | buf[8]);
+        pdsSeg[2] = (int16_t)((buf[11] << 8) | buf[10]);
         break;
     }
 }
@@ -3701,7 +3876,8 @@ static void BTTFNPreparePacketTemplate()
     BTTFUDPTBuf[10+13] = BTTFN_TYPE_SID;
 
     // Version, MC-marker, ND-marker
-    BTTFUDPTBuf[4] = BTTFN_VERSION | BTTFN_SUP_MC | BTTFN_SUP_ND;
+    BTTFUDPTBuf[4] = BTTFN_VERSION | BTTFN_SUP_MC | BTTFN_SUP_ND | BTTFN_SUP_DB;
+    BTTFUDPTBuf[39] = BTTFN_DC_VERSION;
 
     // Remote-ID
     SET32(BTTFUDPTBuf, 35, myRemID);

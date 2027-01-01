@@ -1,53 +1,49 @@
 /*
  * -------------------------------------------------------------------
  * CircuitSetup.us Status Indicator Display
- * (C) 2023-2026 Thomas Winischhofer (A10001986)
+ * (C) 2023-2027 Thomas Winischhofer (A10001986)
  * https://github.com/realA10001986/SID
  * https://sid.out-a-ti.me
  * This code was written without the use of artificial intelligence.
  *
  * License: Modified MIT NON-AI
  * 
- * Permission is hereby granted, free of charge, to any person 
- * obtaining a copy of this software and associated documentation 
- * files (the "Software"), to deal in the Software without restriction, 
- * including without limitation the rights to use, copy, modify, 
- * merge, publish, distribute, sublicense, and/or sell copies of the 
- * Software, and to permit persons to whom the Software is furnished to 
- * do so, subject to the following conditions:
+ * Permission is hereby granted, free of charge, to any person or entity
+ * obtaining copy of this software and associated documentation files 
+ * (the "Software"), to deal in the Software without restriction, including 
+ * without limitation the rights to use, copy, modify, merge, publish, 
+ * distribute, sublicense, and/or sell copies of the Software, and to 
+ * permit persons to whom the Software is furnished to do so, subject to 
+ * the following conditions:
  *
- * The above copyright notice and this permission notice shall be 
- * included in all copies or substantial portions of the Software.
+ * 1. The above copyright notice and this permission notice in its entirety 
+ *    shall be included in all copies or substantial portions of the Software.
+ *
+ * 2. Links inside the Software pointing to the original source must not be
+ *    changed or removed.
+ *
+ * 3. The Software and any modifications made to it may not be used for the
+ *    purpose of training or improving machine learning algorithms, including
+ *    but not limited to artificial intelligence, natural language processing, 
+ *    or data mining. This condition applies to any derivatives, modifications, 
+ *    or updates based on the Software code. Any usage of the Software in an 
+ *    AI-training dataset is considered a breach of this License.
+ *
+ * 4. The Software may not be included in any dataset used for training or
+ *    improving machine learning algorithms, including but not limited to 
+ *    artificial intelligence, natural language processing, or data mining.
+ *
+ * 5. Any person or organization found to be in violation of these restrictions
+ *    will be subject to legal action and may be held liable for any damages
+ *    resulting from such use.
  * 
- * Links inside the Software pointing to the original source must not 
- * be changed or removed.
- *
- * In addition, the following restrictions apply:
- * 
- * 1. The Software and any modifications made to it may not be used 
- * for the purpose of training or improving machine learning algorithms, 
- * including but not limited to artificial intelligence, natural 
- * language processing, or data mining. This condition applies to any 
- * derivatives, modifications, or updates based on the Software code. 
- * Any usage of the Software in an AI-training dataset is considered a 
- * breach of this License.
- *
- * 2. The Software may not be included in any dataset used for 
- * training or improving machine learning algorithms, including but 
- * not limited to artificial intelligence, natural language processing, 
- * or data mining.
- *
- * 3. Any person or organization found to be in violation of these 
- * restrictions will be subject to legal action and may be held liable 
- * for any damages resulting from such use.
- *
- * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, 
- * EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF 
- * MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. 
- * IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY 
- * CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, 
- * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE 
- * SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+ * 6. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+ *    OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF 
+ *    MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. 
+ *    IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY 
+ *    CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, 
+ *    TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE 
+ *    SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
 /*
@@ -99,19 +95,26 @@
  *
  * - Download the complete firmware source code:
  *   https://github.com/realA10001986/SID/archive/refs/heads/main.zip
- *   Extract this file somewhere. Enter the "sid-A10001986" folder and 
- *   double-click on "sid-A10001986.ino". This opens the firmware in the
- *   Arduino IDE.
+ *   Extract this file somewhere. Enter the "sid" folder and double-click
+ *   "sid.ino". This opens the firmware in the Arduino IDE.
  *
- * - Go to "Sketch" -> "Upload" to compile and upload the firmware to your ESP32 board.
+ * - Click "Sketch" -> "Upload" to compile and upload the firmware to your SID.
  */
 
 /*  Changelog
  *  
+ *  2027/01/01 (A10001986) [2.01]
+ *    - The Config Portal is now called Web Portal.
+ *    - Add Dash Board: New way to remote-control the SID through the Web Portal.
+ *    - The startup animation is now optional.
+ *    - Add support for Dialogs (TCD 4.01)
+ *    - MQTT messages to be displayed can now contain all ASCII chars.
+ *    - More robust WiFi connect process when all props are powered on at the same 
+ *      time and in case of DHCP timeouts
+ *    - Future firmware updates can be done through SD card, without WiFi
+ *    * Requirements: SD card (permanently).
+ *    * If updating from <1.70, some settings will be reset to defaults.
  *  2026/10/18 (A10001986) [2.00]
- *    **********************************************************************************
- *    ** If updating from below 1.70, please see boxed note at version 1.71 below     **
- *    **********************************************************************************
  *    - Re-arrange WiFi Configuration page for a better user experience
  *    - BTTFN: "Hostname of TCD" now defaults to "timecircuits" instead of being empty.
  *      As a result, a factory-fresh SID now connects to a TCD in the network without
@@ -122,6 +125,7 @@
  *      factory defaults.
  *    - Major version bump due to generational identity of underlying code with other 
  *      props.
+ *    * If updating from <1.70, some settings will be reset to defaults.
  *  2026/09/20 (A10001986) [1.76]
  *    **********************************************************************************
  *    ** If updating from below 1.70, please see boxed note at version 1.71 below     **
@@ -169,7 +173,7 @@
  *      can now pre-configure TCD-AP SSID and password in WiFi Settings and quickly
  *      switch between normal (home, iPhone...) WiFi connection and Car WiFi connection 
  *      (through TCD-AP) by commands *990 (normal) and *991 (Car) or through the
- *      Config Portal.
+ *      Web Portal.
  *    - New "mirrored" Spectrum Analyzer mode (*64 toggles between legacy and mirrored)
  *    - Fix race condition in Fake Power logic
  *    - Code optimizations and fixes
@@ -189,7 +193,7 @@
  *      if multiple APs with identical SSID are available.
  *    - MQTT: Disable if server can't be resolved
  *    - WiFi: Do not power down AP long as a client is connected
- *    - Brush up Config Portal a bit
+ *    - Brush up Web Portal a bit
  *    - Code optimizations and fixes
  *  2026/02/15 (A10001986) [1.70]
  *    - New file format for secondary and IP settings. This version of the firmware 
@@ -197,11 +201,11 @@
  *    - SID will boot into either Idle or SA mode depending on what was used  
  *      before reboot/power-down (SD card required); "Boot into SA" option removed.
  *      Current mode is saved 10 seconds after activation (or upon fake-power-down
- *      or a controlled reboot such as when changing settings in Config Portal)
+ *      or a controlled reboot such as when changing settings in Web Portal)
  *    - Add option to show positive IR feedback (=successful commands) on display.
- *      Can be changed through Config Portal or *62 (every change is saved).
+ *      Can be changed through Web Portal or *62 (every change is saved).
  *    - Add option to show command entry IR feedback on display. Can be changed 
- *      through Config Portal or *63 (every change is saved).
+ *      through Web Portal or *63 (every change is saved).
  *    - Changed games IR keys: 1 new game, 5 pause, 9 quit
  *    - "Peaks in SA" setting changes through *61 are now saved.
  *    - Display MAC address (STA) on WiFi Configuration Page
@@ -221,7 +225,7 @@
 #include <Arduino.h>
 #include <Wire.h>
 
-#include "sid_settings.h"
+#include "sid_config.h"
 #include "sid_wifi.h"
 #include "sid_main.h"
 
@@ -235,7 +239,7 @@ void setup()
     Wire.begin(-1, -1, 400000);
 
     main_boot();
-    settings_setup();
+    read_boot_config();
     wifi_setup();
     main_setup();
     bttfn_loop();
